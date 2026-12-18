@@ -5,8 +5,8 @@ A Windows EXE manager plus an installable in-game CubeScript menu for offline/lo
 ## Implemented
 
 - Detects the Steam Red Eclipse installation and reads its selected beta branch when Steam's app manifest is available.
-- Identifies Red Eclipse 1.6 (classic) and Red Eclipse 2.0 (public, stable, or devel) where version metadata is available.
-- Installs the matching 1.6 or 2.0 script pack into the user's Red Eclipse config directory.
+- Identifies Red Eclipse 1.6 (classic), Red Eclipse 2.0 (public/stable), and labels the development branch separately.
+- Installs the matching 1.6, 2.0, or 2.x development script pack into the user's Red Eclipse config directory.
 - Backs up autoexec.cfg before changing it and adds a loader entry without replacing the user's existing config.
 - Adds an in-game menu on F5 with real CubeScript actions:
   - Very easy, casual, normal and hard bot skill presets.
@@ -41,4 +41,4 @@ Python is bundled into the EXE by PyInstaller; users do not need to install Pyth
 
 ## Build verification
 
-GitHub Actions runs Python syntax checks, verifies both mod-pack files exist, builds the EXE, then publishes the EXE only if the build succeeds.
+GitHub Actions runs Python syntax checks, verifies all three version-specific mod-pack files exist, builds the EXE, then publishes the EXE only if the build succeeds.
