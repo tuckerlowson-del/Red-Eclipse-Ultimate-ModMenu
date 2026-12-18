@@ -41,8 +41,10 @@ jobs:
         run: |
           if (!(Test-Path "modpacks/red_eclipse_ultimate_1_6.cfg")) { throw "Missing Red Eclipse 1.6 mod pack" }
           if (!(Test-Path "modpacks/red_eclipse_ultimate_2_0.cfg")) { throw "Missing Red Eclipse 2.0 mod pack" }
+          if (!(Test-Path "modpacks/red_eclipse_ultimate_devel.cfg")) { throw "Missing Red Eclipse development mod pack" }
           if (!(Select-String -Path "modpacks/red_eclipse_ultimate_1_6.cfg" -Pattern "bind F5" -Quiet)) { throw "1.6 pack has no F5 menu binding" }
           if (!(Select-String -Path "modpacks/red_eclipse_ultimate_2_0.cfg" -Pattern "bind F5" -Quiet)) { throw "2.0 pack has no F5 menu binding" }
+          if (!(Select-String -Path "modpacks/red_eclipse_ultimate_devel.cfg" -Pattern "bind F5" -Quiet)) { throw "development pack has no F5 menu binding" }
 
       - name: Build standalone Windows executable
         run: pyinstaller --noconfirm --clean --onefile --windowed --name RedEclipseUltimateModMenu --add-data "modpacks;modpacks" app.py
