@@ -56,7 +56,7 @@ jobs:
           name: Red Eclipse Ultimate Mod Menu build ${{ github.run_number }}
           body: |
             Automated Windows EXE build from commit ${{ github.sha }}.
-            Includes automatic Red Eclipse version detection, the matching 1.6/2.0 offline mod pack, and the F5 in-game menu.
+            Includes automatic Red Eclipse version detection, the matching 1.6, 2.0 stable, or development offline mod pack, and the F5 in-game menu.
             Download RedEclipseUltimateModMenu.exe below.
           files: dist/RedEclipseUltimateModMenu.exe
           make_latest: true
