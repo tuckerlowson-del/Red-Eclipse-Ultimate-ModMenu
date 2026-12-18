@@ -257,7 +257,7 @@ class ModMenuApp:
             "Jump height presets",
             "Gravity presets",
             "Reset defaults and save settings",
-            "Separate 1.6 and 2.0 script packs",
+            "Separate 1.6, 2.0 stable and development script packs",
         ]
         for item in features:
             ttk.Label(right, text="•  " + item, style="Muted.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=5)
@@ -301,7 +301,7 @@ class ModMenuApp:
 
     def _refresh_install_state(self):
         autoexec = self.game_home / "autoexec.cfg"
-        script_exists = any((self.game_home / f"red_eclipse_ultimate_{v}.cfg").exists() for v in ("1_6", "2_0"))
+        script_exists = (self.game_home / "red_eclipse_ultimate.cfg").is_file()
         loaded = autoexec.exists() and LOADER_LINE in autoexec.read_text(encoding="utf-8", errors="ignore")
         self.install_text.set("Mod status: Installed" if script_exists and loaded else "Mod status: Not installed")
 
