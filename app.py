@@ -122,8 +122,10 @@ def detect_version(game_dir: Path, exe: Path) -> str:
                     branch = beta.group(1).strip().lower()
                     if branch == "classic":
                         return "1.6"
-                    if branch in ("public", "stable", "devel"):
+                    if branch in ("public", "stable", ""):
                         return "2.0"
+                    if branch == "devel":
+                        return "2.0-dev"
         except OSError:
             pass
 
@@ -308,6 +310,8 @@ class ModMenuApp:
             return resource_path("modpacks/red_eclipse_ultimate_1_6.cfg")
         if self.game_version == "2.0":
             return resource_path("modpacks/red_eclipse_ultimate_2_0.cfg")
+        if self.game_version == "2.0-dev":
+            return resource_path("modpacks/red_eclipse_ultimate_devel.cfg")
         return None
 
     def install_mod(self):
