@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install build tools
-        run: python -m pip install --upgrade pip pyinstaller
+        run: python -m pip install --upgrade pip pyinstaller winotify
       - name: Build standalone Windows executable
         run: pyinstaller --noconfirm --clean --onefile --windowed --name RedEclipseUltimateModMenu app.py
       - name: Publish executable to GitHub Releases
