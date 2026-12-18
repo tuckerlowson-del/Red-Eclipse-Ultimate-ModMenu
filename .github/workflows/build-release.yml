@@ -18,27 +18,43 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
       - name: Set build version
         shell: pwsh
         run: |
-          $version = "0.1.0-build.${{ github.run_number }}"
+          $version = "0.2.0-build.${{ github.run_number }}"
           "APP_VERSION = `"$version`"" | Set-Content version.py
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
       - name: Install build tools
         run: python -m pip install --upgrade pip pyinstaller winotify
+
+      - name: Validate Python source
+        run: python -m py_compile app.py version.py
+
+      - name: Verify version-specific mod packs
+        shell: pwsh
+        run: |
+          if (!(Test-Path "modpacks/red_eclipse_ultimate_1_6.cfg")) { throw "Missing Red Eclipse 1.6 mod pack" }
+          if (!(Test-Path "modpacks/red_eclipse_ultimate_2_0.cfg")) { throw "Missing Red Eclipse 2.0 mod pack" }
+          if (!(Select-String -Path "modpacks/red_eclipse_ultimate_1_6.cfg" -Pattern "bind F5" -Quiet)) { throw "1.6 pack has no F5 menu binding" }
+          if (!(Select-String -Path "modpacks/red_eclipse_ultimate_2_0.cfg" -Pattern "bind F5" -Quiet)) { throw "2.0 pack has no F5 menu binding" }
+
       - name: Build standalone Windows executable
-        run: pyinstaller --noconfirm --clean --onefile --windowed --name RedEclipseUltimateModMenu app.py
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name RedEclipseUltimateModMenu --add-data "modpacks;modpacks" app.py
+
       - name: Publish executable to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0-build.${{ github.run_number }}
+          tag_name: v0.2.0-build.${{ github.run_number }}
           name: Red Eclipse Ultimate Mod Menu build ${{ github.run_number }}
           body: |
-            Automated Windows build from commit ${{ github.sha }}.
+            Automated Windows EXE build from commit ${{ github.sha }}.
+            Includes automatic Red Eclipse version detection, the matching 1.6/2.0 offline mod pack, and the F5 in-game menu.
             Download RedEclipseUltimateModMenu.exe below.
-            Early mod-manager foundation; in-game mod functionality is not implemented yet.
           files: dist/RedEclipseUltimateModMenu.exe
           make_latest: true
