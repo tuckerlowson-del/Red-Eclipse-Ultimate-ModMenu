@@ -234,8 +234,12 @@ class ModMenuApp:
         buttons.pack(fill="x", pady=(12, 0))
         ttk.Button(buttons, text="RESCAN", command=self.refresh_detection).pack(side="left", padx=(0, 8))
         ttk.Button(buttons, text="LOCATE GAME", command=self.choose_game_folder).pack(side="left", padx=8)
-        ttk.Button(buttons, text="SET VERSION: 2.0 PUBLIC", command=self.set_version_20).pack(side="left", padx=8)
         ttk.Button(buttons, text="OPEN GAME FOLDER", command=self.open_game_folder).pack(side="left", padx=8)
+        version_buttons = ttk.Frame(status_panel, style="Panel.TFrame")
+        version_buttons.pack(fill="x", pady=(8, 0))
+        ttk.Label(version_buttons, text="MANUAL VERSION:", style="Muted.TLabel").pack(side="left", padx=(0, 8))
+        ttk.Button(version_buttons, text="SET VERSION: 1.6 CLASSIC", command=self.set_version_16).pack(side="left", padx=6)
+        ttk.Button(version_buttons, text="SET VERSION: 2.0 PUBLIC", command=self.set_version_20).pack(side="left", padx=6)
 
         mid = ttk.Frame(outer)
         mid.pack(fill="both", expand=True)
@@ -316,6 +320,15 @@ class ModMenuApp:
         self.version_text.set(f"Detected game version: {self.game_version}")
         self._refresh_install_state()
 
+    def set_version_16(self):
+        if not self.game_exe or not self.game_exe.is_file():
+            messagebox.showwarning("Select the game first", "Use LOCATE GAME and select your Red Eclipse 1.6 installation first.")
+            return
+        self.game_version = "1.6"
+        self.version_text.set("Game version: 1.6 classic (manually selected)")
+        self._refresh_install_state()
+        self.status.set("Red Eclipse 1.6 classic selected")
+
     def set_version_20(self):
         if not self.game_exe or not self.game_exe.is_file():
             messagebox.showwarning("Select the game first", "Use LOCATE GAME and select your Red Eclipse installation first.")
@@ -345,16 +358,14 @@ class ModMenuApp:
             messagebox.showwarning("Game not found", "Locate your Red Eclipse installation first.")
             return
         pack = self._selected_pack()
-        if pack is None:
-            if messagebox.askyesno(
-                "Confirm Steam branch",
-                "You confirmed this installation uses Steam's Default Public branch. Use the Red Eclipse 2.0 stable mod pack?"
-            ):
-                self.game_version = "2.0"
-                self.version_text.set("Game version: 2.0 stable (Steam Default Public — confirmed)")
-                pack = self._selected_pack()
         if pack is None or not pack.is_file():
-            messagebox.showwarning("Version not supported", "Select the 2.0 Public version or confirm the Steam Default Public branch before installing.")
+            messagebox.showwarning(
+                "Game version not selected",
+                "The game version is unknown or its matching mod pack is missing.\n\n"
+                "Use SET VERSION: 1.6 CLASSIC for Red Eclipse 1.6, or "
+                "SET VERSION: 2.0 PUBLIC for Red Eclipse 2.0. "
+                "Only select the version that is actually installed."
+            )
             return
         try:
             self.game_home.mkdir(parents=True, exist_ok=True)
