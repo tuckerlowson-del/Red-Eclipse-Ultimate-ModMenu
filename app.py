@@ -93,14 +93,15 @@ def locate_game() -> tuple[Path | None, Path | None, str]:
     for candidate in candidates:
         if not candidate.is_dir():
             continue
-        for name in ("redeclipse.exe", "RedEclipse.exe", "Red Eclipse.exe"):
-            exe = candidate / name
-            if exe.is_file():
-                return candidate, exe, detect_version(candidate, exe)
+        # Search the complete game directory tree; Steam depots may nest the EXE.
         try:
-            for exe in candidate.glob("*.exe"):
-                if "redeclipse" in exe.name.lower():
-                    return candidate, exe, detect_version(candidate, exe)
+            for current, dirs, files in os.walk(candidate):
+                dirs[:] = [d for d in dirs if d.lower() not in
+                           {"redist", "_commonredist", "windows", "system32"}]
+                for filename in files:
+                    if filename.lower() in {"redeclipse.exe", "red eclipse.exe"}:
+                        exe = Path(current) / filename
+                        return candidate, exe, detect_version(candidate, exe)
         except OSError:
             pass
     return None, None, "Not detected"
@@ -233,6 +234,7 @@ class ModMenuApp:
         buttons.pack(fill="x", pady=(12, 0))
         ttk.Button(buttons, text="RESCAN", command=self.refresh_detection).pack(side="left", padx=(0, 8))
         ttk.Button(buttons, text="LOCATE GAME", command=self.choose_game_folder).pack(side="left", padx=8)
+        ttk.Button(buttons, text="SET VERSION: 2.0 PUBLIC", command=self.set_version_20).pack(side="left", padx=8)
         ttk.Button(buttons, text="OPEN GAME FOLDER", command=self.open_game_folder).pack(side="left", padx=8)
 
         mid = ttk.Frame(outer)
@@ -286,18 +288,42 @@ class ModMenuApp:
             return
         path = Path(folder)
         exe = None
-        for name in ("redeclipse.exe", "RedEclipse.exe", "Red Eclipse.exe"):
-            if (path / name).is_file():
-                exe = path / name
-                break
+        try:
+            for current, dirs, files in os.walk(path):
+                dirs[:] = [d for d in dirs if d.lower() not in
+                           {"redist", "_commonredist", "windows", "system32"}]
+                match = next((name for name in files
+                              if name.lower() in {"redeclipse.exe", "red eclipse.exe"}), None)
+                if match:
+                    exe = Path(current) / match
+                    break
+        except OSError:
+            pass
         if exe is None:
-            messagebox.showerror("Red Eclipse not found", "That folder does not contain redeclipse.exe.")
+            selected = filedialog.askopenfilename(
+                title="Select the Red Eclipse game executable",
+                filetypes=[("Red Eclipse executable", "*.exe"), ("All files", "*.*")]
+            )
+            if selected:
+                exe = Path(selected)
+                path = exe.parent
+        if exe is None:
+            messagebox.showerror("Red Eclipse not found", "No Red Eclipse executable was found in that folder or its subfolders.")
             return
         self.game_dir, self.game_exe = path, exe
         self.game_version = detect_version(path, exe)
         self.detect_text.set(f"Selected: {path}")
         self.version_text.set(f"Detected game version: {self.game_version}")
         self._refresh_install_state()
+
+    def set_version_20(self):
+        if not self.game_exe or not self.game_exe.is_file():
+            messagebox.showwarning("Select the game first", "Use LOCATE GAME and select your Red Eclipse installation first.")
+            return
+        self.game_version = "2.0"
+        self.version_text.set("Game version: 2.0 stable (Steam Default Public — user confirmed)")
+        self._refresh_install_state()
+        self.status.set("Red Eclipse 2.0 stable selected")
 
     def _refresh_install_state(self):
         autoexec = self.game_home / "autoexec.cfg"
@@ -319,8 +345,16 @@ class ModMenuApp:
             messagebox.showwarning("Game not found", "Locate your Red Eclipse installation first.")
             return
         pack = self._selected_pack()
+        if pack is None:
+            if messagebox.askyesno(
+                "Confirm Steam branch",
+                "You confirmed this installation uses Steam's Default Public branch. Use the Red Eclipse 2.0 stable mod pack?"
+            ):
+                self.game_version = "2.0"
+                self.version_text.set("Game version: 2.0 stable (Steam Default Public — confirmed)")
+                pack = self._selected_pack()
         if pack is None or not pack.is_file():
-            messagebox.showwarning("Version not supported", "The game version could not be identified safely. The app will not install a possibly incompatible script.")
+            messagebox.showwarning("Version not supported", "Select the 2.0 Public version or confirm the Steam Default Public branch before installing.")
             return
         try:
             self.game_home.mkdir(parents=True, exist_ok=True)
