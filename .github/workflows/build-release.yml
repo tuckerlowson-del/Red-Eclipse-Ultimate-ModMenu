@@ -21,7 +21,7 @@ jobs:
       - name: Set build version
         shell: pwsh
         run: |
-          $version = "0.1.0+${{ github.run_number }}"
+          $version = "0.1.0-build.${{ github.run_number }}"
           "APP_VERSION = `"$version`"" | Set-Content version.py
       - name: Set up Python
         uses: actions/setup-python@v5
