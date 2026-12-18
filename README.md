@@ -23,7 +23,7 @@ A Windows EXE manager plus an installable in-game CubeScript menu for offline/lo
 
 If the app cannot confidently identify the game version, it will not install a potentially incompatible pack. Use Locate Game to select the correct installation folder and check the Steam beta branch if detection still reports Unknown.
 
-The 1.6 and 2.0 packs use different movement defaults because the game versions define different baseline values. The settings are intended for offline/local games; online servers may restrict or override game variables.
+The 1.6 and 2.0 stable packs each retain their own compatibility file; the development-branch pack uses the newer engine defaults. Reset settings match the detected build. The settings are intended for offline/local games; online servers may restrict or override game variables.
 
 ## Download
 
