@@ -1,27 +1,44 @@
 # Red Eclipse Ultimate Mod Menu
 
-Windows companion app and future offline mod package for Red Eclipse.
+A Windows EXE manager plus an installable in-game CubeScript menu for offline/local play.
 
-## Current status
-- GitHub Actions builds a standalone Windows EXE on every push to `main`.
-- A successful build publishes the EXE to GitHub Releases.
-- Packaged builds can check the latest GitHub Release and replace themselves after user confirmation.
-- The in-game CubeScript menu and gameplay modifications are not implemented yet; proposed features must be verified against the actual game version before being advertised as working.
+## Implemented
+
+- Detects the Steam Red Eclipse installation and reads its selected beta branch when Steam's app manifest is available.
+- Identifies Red Eclipse 1.6 (classic) and Red Eclipse 2.0 (public, stable, or devel) where version metadata is available.
+- Installs the matching 1.6 or 2.0 script pack into the user's Red Eclipse config directory.
+- Backs up autoexec.cfg before changing it and adds a loader entry without replacing the user's existing config.
+- Adds an in-game menu on F5 with real CubeScript actions:
+  - Very easy, casual, normal and hard bot skill presets.
+  - Bot population cap and balancing.
+  - Movement speed presets.
+  - Jump height presets.
+  - Gravity presets.
+  - Reset to the detected version's defaults and save settings.
+- Removes the mod loader and scripts while preserving timestamped config backups.
+- Checks GitHub Releases on startup and every six hours. Packaged builds automatically download and install a newer EXE, with a Windows toast and confirmation window.
+- GitHub Actions builds a standalone Windows EXE and publishes it to Releases on every push to main.
+
+## Important compatibility behavior
+
+If the app cannot confidently identify the game version, it will not install a potentially incompatible pack. Use Locate Game to select the correct installation folder and check the Steam beta branch if detection still reports Unknown.
+
+The 1.6 and 2.0 packs use different movement defaults because the game versions define different baseline values. The settings are intended for offline/local games; online servers may restrict or override game variables.
 
 ## Download
-Get the newest `RedEclipseUltimateModMenu.exe` from the [Releases page](https://github.com/tuckerlowson-del/Red-Eclipse-Ultimate-ModMenu/releases/latest).
+
+Download RedEclipseUltimateModMenu.exe from the GitHub Releases page:
+https://github.com/tuckerlowson-del/Red-Eclipse-UltimateModMenu/releases/latest
 
 ## Local build
-```bash
-python -m pip install pyinstaller
-pyinstaller --noconfirm --clean --onefile --windowed --name RedEclipseUltimateModMenu app.py
-```
 
-## Automated releases
-Every push to `main` triggers a Windows build. Only successful builds create a versioned GitHub Release and upload the EXE.
+~~~bash
+python -m pip install pyinstaller winotify
+pyinstaller --noconfirm --clean --onefile --windowed --name RedEclipseUltimateModMenu --add-data "modpacks;modpacks" app.py
+~~~
 
-## Auto-updates
-The packaged app checks the GitHub latest-release API when the user presses CHECK FOR UPDATES. It asks before downloading the EXE and replacing the running app.
+Python is bundled into the EXE by PyInstaller; users do not need to install Python.
 
-## Compatibility
-The planned game mod targets offline/local bot matches. Back up game configuration before installing future mod files.
+## Build verification
+
+GitHub Actions runs Python syntax checks, verifies both mod-pack files exist, builds the EXE, then publishes the EXE only if the build succeeds.
