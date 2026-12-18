@@ -1,0 +1,44 @@
+name: Build and publish Windows EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set build version
+        shell: pwsh
+        run: |
+          $version = "0.1.0+${{ github.run_number }}"
+          "APP_VERSION = `"$version`"" | Set-Content version.py
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: python -m pip install --upgrade pip pyinstaller
+      - name: Build standalone Windows executable
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name RedEclipseUltimateModMenu app.py
+      - name: Publish executable to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0-build.${{ github.run_number }}
+          name: Red Eclipse Ultimate Mod Menu build ${{ github.run_number }}
+          body: |
+            Automated Windows build from commit ${{ github.sha }}.
+            Download RedEclipseUltimateModMenu.exe below.
+            Early mod-manager foundation; in-game mod functionality is not implemented yet.
+          files: dist/RedEclipseUltimateModMenu.exe
+          make_latest: true
